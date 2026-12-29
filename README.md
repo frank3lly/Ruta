@@ -13,6 +13,18 @@ El proyecto está orientado inicialmente a rutas de La Romana y San Pedro de Mac
   <img src="imagenes/cobro-qr.jpg" alt="Confirmación de cobro mediante QR" width="22%" />
 </p>
 
+## Mapa web de rutas
+
+<p align="center">
+  <a href="https://frank3lly.github.io/Ruta/">
+    <img src="imagenes/ruta-web.png" alt="Mapa web de rutas de RUTA con búsqueda por provincia, trazado en Leaflet y rutas de La Romana" width="100%" />
+  </a>
+</p>
+
+El sitio público [`index.html`](index.html) permite buscar rutas por provincia, visualizar el trazado y las paradas en un mapa Leaflet y enfocar cada ruta. Por ahora muestra las rutas de La Romana y San Pedro de Macorís; las demás provincias muestran el aviso de cobertura y las indicaciones para contribuir. El botón **Contribute** del encabezado abre la guía de contribución.
+
+Puedes visitarlo en [frank3lly.github.io/Ruta](https://frank3lly.github.io/Ruta/).
+
 ## Funcionalidades
 
 - Consulta de rutas, paradas y tarifas desde un mapa interactivo.
@@ -46,6 +58,8 @@ La aplicación móvil utiliza React Native. El mapa se renderiza con Leaflet den
 ├── frontend/         Aplicación móvil React Native
 ├── Rutas/            Trazados y paradas en formato GeoJSON
 ├── imagenes/         Capturas curadas que se publican en GitHub y este README
+├── index.html        Sitio público de rutas por provincia
+├── web/              Estilos y lógica del mapa web
 ├── admin-panel.html  Panel administrativo
 └── docker-compose.yml
 ```

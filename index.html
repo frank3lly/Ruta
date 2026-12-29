@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Consulta el trazado y las paradas de las rutas de transporte público de RUTA por provincia en La Romana y San Pedro de Macorís."
+  />
+  <title>RUTA · Rutas por provincia</title>
+  <link rel="icon" type="image/png" href="frontend/assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Carrois+Gothic+SC&family=Fredoka:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="web/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" aria-label="RUTA">
+        <span class="brand-title">RUTA</span>
+        <span class="brand-role">Rutas</span>
+      </div>
+      <button type="button" class="btn btn-primary js-open-contribute" aria-haspopup="dialog">
+        Contribute
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <h1 class="page-title" id="page-title">Encuentra las rutas de tu provincia</h1>
+      <p class="page-subtitle">Consulta el trazado y las paradas de las rutas disponibles en RUTA.</p>
+
+      <div class="search-wrapper">
+        <form id="province-form" class="search-bar" role="search" autocomplete="off">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+              <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </span>
+          <input
+            id="province-input"
+            class="search-input"
+            type="text"
+            placeholder="Busca tu provincia..."
+            aria-label="Buscar provincia"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-controls="province-suggestions"
+            aria-expanded="false"
+          />
+          <button
+            type="button"
+            id="clear-search"
+            class="search-clear"
+            aria-label="Limpiar búsqueda"
+            hidden
+          >
+            ✕
+          </button>
+          <button type="submit" class="btn btn-primary search-submit">Buscar</button>
+        </form>
+        <ul id="province-suggestions" class="suggestions" role="listbox" hidden></ul>
+      </div>
+
+      <div class="coverage-hint">
+        <span class="coverage-label">Provincias con rutas:</span>
+        <button type="button" class="chip" data-province="La Romana">La Romana</button>
+        <button type="button" class="chip" data-province="San Pedro de Macorís">
+          San Pedro de Macorís
+        </button>
+      </div>
+    </section>
+
+    <section id="results" class="results" aria-live="polite">
+      <div id="covered-view">
+        <div class="province-header">
+          <div>
+            <p class="eyebrow">Provincia</p>
+            <h2 class="province-title" id="province-title">La Romana</h2>
+          </div>
+          <p class="province-meta" id="province-meta"></p>
+        </div>
+
+        <div class="map-card">
+          <div id="map" role="img" aria-label="Mapa de rutas de transporte"></div>
+          <div id="map-status" class="map-status" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="map-status-text">Cargando mapa...</span>
+          </div>
+        </div>
+
+        <div class="routes-header">
+          <h3 class="section-title">Rutas disponibles</h3>
+          <button type="button" id="show-all-routes" class="chip" hidden>Ver todas</button>
+        </div>
+        <div id="routes-list" class="routes-list"></div>
+      </div>
+
+      <div id="empty-view" class="empty-card" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <path d="M12 7v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle cx="12" cy="13.5" r="0.9" fill="currentColor" />
+          </svg>
+        </div>
+        <h2 class="empty-title" id="empty-title">Aún no hay rutas en esta provincia</h2>
+        <p class="empty-message" id="empty-message"></p>
+        <div class="empty-actions">
+          <a
+            class="btn btn-primary"
+            href="https://github.com/frank3lly/Ruta"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ver repositorio en GitHub
+          </a>
+          <button type="button" class="btn btn-secondary js-open-contribute">
+            Cómo contribuir
+          </button>
+        </div>
+        <div class="empty-guide">
+          <h3>Contribuye con las rutas de tu provincia</h3>
+          <ol>
+            <li>
+              Crea un archivo GeoJSON en
+              <a
+                href="https://github.com/frank3lly/Ruta/tree/main/Rutas"
+                target="_blank"
+                rel="noopener noreferrer"
+              ><code>Rutas/</code></a>
+              con un nombre claro, por ejemplo <code>Ruta-A-SDQ.geojson</code>.
+            </li>
+            <li>
+              Incluye uno o más <code>LineString</code> o <code>MultiLineString</code> para el
+              recorrido y un <code>Point</code> para cada parada con <code>properties.name</code>.
+              Usa coordenadas en el orden <code>[longitud, latitud]</code>.
+            </li>
+            <li>
+              Actualiza <code>backend/src/seed.js</code> con los límites geográficos y los metadatos
+              de la ruta, verifica el trazado y abre un pull request en GitHub.
+            </li>
+          </ol>
+          <p class="guide-link">
+            Guía completa en el
+            <a
+              href="https://github.com/frank3lly/Ruta#contribuir-rutas-de-tu-ciudad"
+              target="_blank"
+              rel="noopener noreferrer"
+            >README del repositorio</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <span class="footer-title">RUTA</span>
+          <span>Mapa público de rutas</span>
+        </div>
+        <div class="footer-links">
+          <a href="https://github.com/frank3lly/Ruta" target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href="https://github.com/frank3lly/Ruta#contribuir-rutas-de-tu-ciudad"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Contribuir
+          </a>
+        </div>
+      </div>
+      <p class="footer-attribution">
+        Mapas con Leaflet y datos de
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+          © OpenStreetMap contributors</a
+        >.
+      </p>
+    </div>
+  </footer>
+
+  <div
+    class="modal"
+    id="contribute-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="contribute-modal-title"
+    hidden
+  >
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card" role="document">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Comunidad</p>
+          <h2 class="modal-title" id="contribute-modal-title">Contribuir rutas de tu ciudad</h2>
+        </div>
+        <button type="button" class="modal-close" aria-label="Cerrar" data-close-modal>✕</button>
+      </div>
+
+      <p class="modal-intro">
+        Las contribuciones de rutas son bienvenidas. Cualquier persona puede aportar los recorridos
+        de su ciudad en la carpeta
+        <a
+          href="https://github.com/frank3lly/Ruta/tree/main/Rutas"
+          target="_blank"
+          rel="noopener noreferrer"
+        ><code>Rutas/</code></a>.
+      </p>
+
+      <ol class="modal-steps">
+        <li>
+          Cree un archivo GeoJSON con un nombre claro, siguiendo la convención existente, por
+          ejemplo: <code>Ruta-A-SDQ.geojson</code>.
+        </li>
+        <li>
+          Use un <code>FeatureCollection</code> que contenga:
+          <ul>
+            <li>Uno o más <code>LineString</code> o <code>MultiLineString</code> para el recorrido.</li>
+            <li><code>Point</code> para cada parada, con <code>properties.name</code>.</li>
+            <li>Coordenadas GeoJSON en el orden <code>[longitud, latitud]</code>.</li>
+          </ul>
+        </li>
+        <li>
+          Incluya la ciudad, el nombre de la ruta, el tipo de vehículo y la tarifa propuesta en la
+          descripción del pull request.
+        </li>
+        <li>
+          Actualice <code>backend/src/seed.js</code> para registrar el archivo, los límites
+          geográficos de la ciudad y los metadatos de la ruta antes de cargarla en Firestore.
+        </li>
+        <li>
+          Verifique visualmente el trazado, las paradas y el sentido de circulación antes de abrir
+          el pull request.
+        </li>
+      </ol>
+
+      <p class="modal-note">
+        No incluya ubicaciones privadas, datos personales o archivos exportados por el sistema
+        operativo. Los archivos <code>*:Zone.Identifier</code> se ignoran automáticamente.
+      </p>
+
+      <div class="modal-actions">
+        <a
+          class="btn btn-primary"
+          href="https://github.com/frank3lly/Ruta"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Ir al repositorio
+        </a>
+        <a
+          class="btn btn-secondary"
+          href="https://github.com/frank3lly/Ruta/tree/main/Rutas"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Ver carpeta Rutas/
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="web/app.js"></script>
+</body>
+</html>
