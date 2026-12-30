@@ -21,7 +21,7 @@ El proyecto está orientado inicialmente a rutas de La Romana y San Pedro de Mac
   </a>
 </p>
 
-El sitio público [`index.html`](index.html) permite buscar rutas por provincia, visualizar el trazado y las paradas en un mapa Leaflet y enfocar cada ruta. Por ahora muestra las rutas de La Romana y San Pedro de Macorís; las demás provincias muestran el aviso de cobertura y las indicaciones para contribuir. El botón **Contribuir** del encabezado abre la guía de contribución.
+El sitio público permite buscar rutas por provincia, visualizar el trazado y las paradas en un mapa Leaflet y enfocar cada ruta. Por ahora muestra las rutas de La Romana y San Pedro de Macorís; las demás provincias muestran el aviso de cobertura y las indicaciones para contribuir. El botón **Contribuir** del encabezado abre la guía de contribución.
 
 Puedes visitarlo en [ruta-web-owur.onrender.com](https://ruta-web-owur.onrender.com/).
 
@@ -34,19 +34,6 @@ Puedes visitarlo en [ruta-web-owur.onrender.com](https://ruta-web-owur.onrender.
 - Pago de pasajes con códigos QR de corta duración.
 - Perfil de chofer con ruta asignada, transmisión de ubicación y escáner QR.
 - Panel administrativo para la gestión operativa de rutas y tarifas.
-
-## Arquitectura
-
-```mermaid
-flowchart LR
-    A[Aplicación móvil React Native] -->|HTTPS / REST| B[API Node.js / Express]
-    C[Panel administrativo web] -->|HTTPS / REST| B
-    B --> D[Firebase Authentication]
-    B --> E[Cloud Firestore]
-    A --> F[Leaflet en WebView]
-    F --> G[OpenStreetMap]
-    B --> H[Pasarela Azul]
-```
 
 La aplicación móvil utiliza React Native. El mapa se renderiza con Leaflet dentro de un WebView y consume mosaicos de OpenStreetMap. El backend en Express concentra autenticación, billetera, cobro QR, conductores, viajes y rutas. Firebase Authentication y Cloud Firestore administran identidad y persistencia.
 
